@@ -1,0 +1,21 @@
+# Secrets: only .env.example is ever committed.
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.deepeval/
+.deepeval*
+dist/
+build/
+*.egg-info/
+
+# Eval reports are generated per run; keep only the committed baseline.
+evals/reports/*
+!evals/reports/.gitkeep
+!evals/reports/baseline.md

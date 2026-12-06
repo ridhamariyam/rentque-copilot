@@ -1,0 +1,27 @@
+# Local Postgres for the copilot: demo + test databases now, pgvector for
+# policy documents in week 2. Port 5436 so it can run beside Rentque's own
+# local Postgres (5435). The password comes from .env (POSTGRES_PASSWORD).
+#
+#   docker compose up -d
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: rentque-copilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: rentque_copilot_demo
+    ports:
+      - "${POSTGRES_PORT:-5436}:5432"
+    volumes:
+      - copilot_pg_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rentque_copilot_demo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  copilot_pg_data:
