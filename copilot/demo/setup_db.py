@@ -75,6 +75,7 @@ def setup_database(admin_url: str, ro_password: str) -> None:
         conn.execute("DROP SCHEMA IF EXISTS copilot CASCADE")
         conn.execute("DROP SCHEMA IF EXISTS public CASCADE")
         conn.execute("CREATE SCHEMA public")
+        conn.execute("CREATE SCHEMA copilot")
         conn.execute(SCHEMA_SQL.read_text())
         conn.execute(VIEWS_SQL.read_text())
         ensure_readonly_role(conn, ro_password)

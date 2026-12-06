@@ -40,6 +40,17 @@ class Settings(BaseSettings):
     llm_price_input_per_mtok: float = 0.0
     llm_price_output_per_mtok: float = 0.0
 
+    # --- API (copilot/api) -------------------------------------------------
+    #: Shared with Rentque's server, which signs a short-lived token per request.
+    copilot_token_secret: SecretStr | None = None
+    #: Comma-separated shop ids allowed to use the API ("" = none). The
+    #: server-side guard for staged rollouts (e.g. the demo shop only).
+    copilot_allowed_shop_ids: str = ""
+    copilot_user_messages_per_hour: int = 30
+
+    def allowed_shop_ids(self) -> frozenset[str]:
+        return frozenset(s.strip() for s in self.copilot_allowed_shop_ids.split(",") if s.strip())
+
     @field_validator(
         "llm_provider",
         "llm_model",
@@ -48,6 +59,7 @@ class Settings(BaseSettings):
         "anthropic_api_key",
         "copilot_ro_database_url",
         "copilot_today",
+        "copilot_token_secret",
         mode="before",
     )
     @classmethod

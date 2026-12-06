@@ -11,11 +11,9 @@
 -- hashes. Views run with their owner's privileges (security_invoker is off),
 -- so copilot_ro needs no grant on the base tables.
 --
--- Local/demo use only for now. Creating this schema and role on Rentque's
--- production database is a separate step that needs the owner's approval.
-
-DROP SCHEMA IF EXISTS copilot CASCADE;
-CREATE SCHEMA copilot;
+-- Expects an empty `copilot` schema to exist: copilot/demo/setup_db.py
+-- recreates it locally; deploy/production_readonly.sh creates it once on
+-- production (additive only, approved by the owner on 2026-12-06).
 
 -- The caller's tenant, or NULL when unset (NULL never equals anything, so
 -- every view below fails closed).

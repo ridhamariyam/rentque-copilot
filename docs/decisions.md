@@ -169,3 +169,29 @@ The copilot API never accepts `shop_id` or an outlet from the client. Rentque's 
 it with a short-lived signed token (shop_id, user_id, role, outlet). The API verifies the
 signature and expiry, then builds the context with `TenantContext.from_claims()`, which
 already rejects non-tenant roles. Week 1's CLI uses fixed demo identities instead.
+
+## D14. First live rollout: the demo shop, inside Rentque's dashboard
+
+**Decision (owner, 2026-12-06).** The copilot runs as its own Railway service
+in Rentque's project, reachable only on the private network. Rentque's server
+proxies `/api/copilot/chat`, signing a 2-minute token from the session
+(D13). Only the shared demo shop sees the panel, and the copilot enforces the
+same rule with `COPILOT_ALLOWED_SHOP_IDS`, so no real client's data reaches
+the model in this phase.
+
+**Production database access** is additive and was approved explicitly:
+schema `copilot` (the views of D2) and role `copilot_ro` (read-only default,
+5 s statement timeout, SELECT on those views only). `deploy/install_readonly.mjs`
+does it in one transaction and refuses to run twice; it was rehearsed on a
+fresh Postgres 17 built from Rentque's own migrations and demo seed.
+
+**Model for the live demo:** `gemini-3.5-flash-lite` on the free tier. It
+answered the end-to-end check in 2.4 s (vs ~12 s for `gemini-3.5-flash`).
+The free tier allows ~20 model calls per day per model, so the demo
+assistant runs out after a handful of questions and then says so politely.
+Free-tier prompts may be used by Google to improve its products, which is
+acceptable only because the demo shop's data is fictitious. Real tenants
+require a billed key first.
+
+**Known limits of this phase:** conversation memory and the per-user rate
+limit live in process memory (one replica; lost on redeploy).

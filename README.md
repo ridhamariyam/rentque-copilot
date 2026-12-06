@@ -30,7 +30,8 @@ See [docs/decisions.md](docs/decisions.md) for the reasoning behind each design 
 | Week | Scope | State |
 |---|---|---|
 | 1 | Skeleton, 3 read tools, LangGraph agent + CLI, demo seed, eval harness | ✅ done |
-| 2 | FastAPI + SSE, signed-token auth, drafts with human approval (LangGraph interrupts), policy RAG (pgvector, hybrid search) | planned |
+| 2a | FastAPI + SSE API, signed-token auth, live in Rentque's dashboard for the demo shop | ✅ live |
+| 2b | Drafts with human approval (LangGraph interrupts), policy RAG (pgvector, hybrid search) | planned |
 | 3 | Profit reports, bookings lookup, WhatsApp reminder drafts | planned |
 
 ## Week 1 setup
@@ -78,6 +79,21 @@ Things to try:
 
 The CLI shows each tool call as it happens. Switch models with `LLM_PROVIDER` / `LLM_MODEL`
 in `.env` (`uv sync --extra openai` or `--extra anthropic` for the other providers).
+
+## API and deployment
+
+`POST /v1/chat` streams server-sent events (`meta`, `tool`, `token`, `error`, `done`). The
+caller must present a token signed by Rentque's server (HS256, at most 5 minutes, issuer
+`rentque`, audience `rentque-copilot`). The token carries the shop, user, role and branch,
+and the request body cannot. See `copilot/api/`.
+
+```bash
+uv run uvicorn copilot.api.app:create_app --factory --port 8000   # needs COPILOT_TOKEN_SECRET
+```
+
+Production runs the `Dockerfile` on Railway, on the private network next to Rentque. It reads
+Rentque's database as `copilot_ro`, a role that can only see the views in `db/copilot_views.sql`.
+`deploy/production_readonly.sh` installs that access once, additively; see decision D14.
 
 ## Tests
 
