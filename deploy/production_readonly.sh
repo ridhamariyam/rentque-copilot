@@ -14,7 +14,8 @@ COPILOT_SERVICE=rentque-copilot       # receives COPILOT_RO_DATABASE_URL
 SSH_KEY="${RAILWAY_SSH_KEY:-$HOME/.ssh/id_ed25519_railway}"
 here="$(cd "$(dirname "$0")" && pwd)"
 
-railway status | grep -q "Project: *rental-migration" \
+status="$(railway status 2>/dev/null)"
+grep -q "Project: *rental-migration" <<<"$status" \
   || { echo "Link the rental-migration project first (railway link)."; exit 1; }
 railway variables -s "$COPILOT_SERVICE" --json >/dev/null \
   || { echo "Service $COPILOT_SERVICE not found in this project."; exit 1; }
